@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "title": "PSA Implementation ROI Calculator",
+    "subtitle": "Understand the true cost of going it alone vs. guided implementation",
+    "version": "1.0.0"
+  },
+
+  "defaults": {
+    "hourly_cost": {
+      "finance":  45,
+      "owner":   120,
+      "engineer": 60,
+      "sales":    50
+    },
+    "billing_rate": {
+      "finance":   0,
+      "owner":   250,
+      "engineer":150,
+      "sales":   120
+    },
+    "assumed_utilization":   0.75,
+    "contingency_percent":   0.15,
+    "guided_fee_per_module": 0,
+    "average_billing_rate":  150,
+    "project_duration_weeks": 12
+  },
+
+  "personas": ["Finance", "Owner", "Engineer", "Sales"],
+
+  "modules": [
+    {
+      "id": "M01",
+      "name": "Departments & Teams",
+      "notes": "Basic setup",
+      "guided_fee": 500,
+      "self_hours":   { "finance": 4,  "owner": 2,   "engineer": 8,  "sales": 2 },
+      "guided_hours": { "finance": 1,  "owner": 0.5, "engineer": 2,  "sales": 0.5 }
+    },
+    {
+      "id": "M02",
+      "name": "Ticket Types & SLAs",
+      "notes": "Includes SLA rules",
+      "guided_fee": 700,
+      "self_hours":   { "finance": 6,   "owner": 1,   "engineer": 10, "sales": 2 },
+      "guided_hours": { "finance": 1.5, "owner": 0.5, "engineer": 3,  "sales": 0.5 }
+    },
+    {
+      "id": "M03",
+      "name": "Workflows & Automations",
+      "notes": "Complex rules",
+      "guided_fee": 1200,
+      "self_hours":   { "finance": 10, "owner": 2, "engineer": 20, "sales": 4 },
+      "guided_hours": { "finance": 3,  "owner": 1, "engineer": 6,  "sales": 1 }
+    },
+    {
+      "id": "M04",
+      "name": "Email Templates & Notifications",
+      "notes": "Templates + testing",
+      "guided_fee": 400,
+      "self_hours":   { "finance": 4, "owner": 1,   "engineer": 6, "sales": 2 },
+      "guided_hours": { "finance": 1, "owner": 0.5, "engineer": 2, "sales": 0.5 }
+    },
+    {
+      "id": "M05",
+      "name": "Integrations (API)",
+      "notes": "Depends on APIs",
+      "guided_fee": 2500,
+      "self_hours":   { "finance": 12, "owner": 2, "engineer": 30, "sales": 2 },
+      "guided_hours": { "finance": 4,  "owner": 1, "engineer": 8,  "sales": 0.5 }
+    },
+    {
+      "id": "M06",
+      "name": "Reporting & Dashboards",
+      "notes": "Custom reports",
+      "guided_fee": 900,
+      "self_hours":   { "finance": 8, "owner": 2, "engineer": 12, "sales": 2 },
+      "guided_hours": { "finance": 2, "owner": 1, "engineer": 4,  "sales": 0.5 }
+    }
+  ],
+
+  "process_notes": [
+    {
+      "module_id": "M01",
+      "handover_steps": "Export existing team structure from current PSA. Map departments to HaloPSA hierarchy.",
+      "owner": "Engineer",
+      "documentation_needed": "Org chart, current PSA export",
+      "risks": "Missing inactive teams causing import errors",
+      "mitigation": "Audit team list before migration",
+      "status": "Not Started"
+    },
+    {
+      "module_id": "M02",
+      "handover_steps": "Define SLA tiers and response times. Configure ticket type taxonomy.",
+      "owner": "Engineer",
+      "documentation_needed": "Existing SLA agreements, ticket category list",
+      "risks": "SLA misalignment with client contracts",
+      "mitigation": "Review all active client contracts before configuration",
+      "status": "Not Started"
+    },
+    {
+      "module_id": "M03",
+      "handover_steps": "Map current automation rules. Translate to HaloPSA workflow engine.",
+      "owner": "Engineer",
+      "documentation_needed": "Current workflow documentation, escalation matrix",
+      "risks": "Complex conditional logic may not translate 1:1",
+      "mitigation": "Pilot test workflows in staging environment",
+      "status": "Not Started"
+    },
+    {
+      "module_id": "M04",
+      "handover_steps": "Collect all email templates. Configure notification triggers and recipients.",
+      "owner": "Finance",
+      "documentation_needed": "Brand guidelines, existing templates",
+      "risks": "Templates referencing fields that don't exist in new PSA",
+      "mitigation": "Field mapping exercise before template migration",
+      "status": "Not Started"
+    },
+    {
+      "module_id": "M05",
+      "handover_steps": "Document all API integrations. Obtain credentials and test endpoints.",
+      "owner": "Engineer",
+      "documentation_needed": "API credentials, integration specs, webhook URLs",
+      "risks": "API breaking changes or deprecated endpoints",
+      "mitigation": "Test all integrations in sandbox before go-live",
+      "status": "Not Started"
+    },
+    {
+      "module_id": "M06",
+      "handover_steps": "Identify key reports and KPIs. Rebuild in HaloPSA reporting engine.",
+      "owner": "Finance",
+      "documentation_needed": "List of required reports, data field mapping",
+      "risks": "Data granularity differences between systems",
+      "mitigation": "Run parallel reports for 2 weeks post-migration",
+      "status": "Not Started"
+    }
+  ],
+
+  "assumptions": [
+    {
+      "id": "A01",
+      "text": "Utilisation rate reflects billable hours achievable during implementation window.",
+      "impact": "High",
+      "confidence": "Medium"
+    },
+    {
+      "id": "A02",
+      "text": "Guided fee is split equally across the four personas for per-persona cost allocation.",
+      "impact": "Medium",
+      "confidence": "High"
+    },
+    {
+      "id": "A03",
+      "text": "Hourly cost inputs represent fully-loaded employee cost including benefits and overhead.",
+      "impact": "High",
+      "confidence": "Medium"
+    },
+    {
+      "id": "A04",
+      "text": "Self-implementation hours assume no prior HaloPSA experience; guided reduces hours via expert knowledge transfer.",
+      "impact": "High",
+      "confidence": "High"
+    },
+    {
+      "id": "A05",
+      "text": "Lost opportunity cost uses billing rate × utilization to represent foregone revenue during implementation.",
+      "impact": "High",
+      "confidence": "Medium"
+    }
+  ]
+}

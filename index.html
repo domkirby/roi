@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSA Implementation ROI Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── Navbar ──────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-logo" href="#">
+        <svg class="logo-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="8" fill="#112240"/>
+          <path d="M8 24C8 18.477 12.477 14 18 14C20.5 14 22.8 14.9 24.6 16.4L27 14C24.6 12 21.4 10.5 18 10.5C10.5 10.5 4.5 16.5 4.5 24H8Z" fill="#00c2c7"/>
+          <path d="M28 24C28 26.2 27.1 28.2 25.6 29.6L28 32C30.1 29.7 31.5 26.5 31.5 24H28Z" fill="#00c2c7" opacity="0.6"/>
+          <circle cx="18" cy="24" r="4.5" fill="#00c2c7"/>
+          <path d="M18 19.5V12" stroke="#0066ff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="logo-text">Pax8</span>
+      </a>
+      <span class="navbar-subtitle">PSA Implementation ROI Calculator</span>
+    </div>
+  </nav>
+
+  <!-- ── Tab Bar ─────────────────────────────────────────── -->
+  <div class="tab-bar" role="tablist">
+    <button class="tab-btn active" data-tab="inputs"    role="tab">Inputs</button>
+    <button class="tab-btn"        data-tab="modules"   role="tab">Modules</button>
+    <button class="tab-btn"        data-tab="calcs"     role="tab">Calculations</button>
+    <button class="tab-btn"        data-tab="summary"   role="tab">Summary ROI</button>
+    <button class="tab-btn"        data-tab="process"   role="tab">Process Notes</button>
+    <button class="tab-btn"        data-tab="assumptions" role="tab">Assumptions</button>
+    <button class="tab-btn"        data-tab="formulas"  role="tab">Formula Reference</button>
+  </div>
+
+  <!-- ── Page Content ────────────────────────────────────── -->
+  <main class="page-content">
+
+    <!-- TAB: Inputs -->
+    <div id="tab-inputs" class="tab-pane active">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Persona Hourly Costs</span>
+          <button class="btn-secondary btn-sm" id="btn-reset">Reset to Defaults</button>
+        </div>
+        <div class="grid-4" id="hourly-cost-inputs"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Persona Billing Rates</span>
+        </div>
+        <div class="grid-4" id="billing-rate-inputs"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Global Settings</span>
+        </div>
+        <div class="grid-2" id="global-inputs"></div>
+      </div>
+
+      <div class="card card-guide">
+        <div class="card-header">
+          <span class="card-title">User Guide</span>
+        </div>
+        <div class="guide-content">
+          <h4>How to use this calculator</h4>
+          <p>Enter your team's hourly costs and billing rates above. All calculations update live as you type.</p>
+          <ul>
+            <li><strong>Hourly Cost</strong> — The fully-loaded internal cost per hour for each persona (salary + benefits + overhead).</li>
+            <li><strong>Billing Rate</strong> — The rate at which each persona could otherwise generate revenue. Set to 0 if non-billable.</li>
+            <li><strong>Utilisation %</strong> — The proportion of available hours that are billable. Used to calculate lost opportunity cost.</li>
+            <li><strong>Contingency %</strong> — A buffer applied to direct labour costs to account for scope creep and rework.</li>
+            <li><strong>Average Billing Rate</strong> — Used in the payback hours calculation to estimate time-to-value.</li>
+            <li><strong>Project Duration</strong> — Informational; shown on the Summary ROI dashboard.</li>
+          </ul>
+          <h4>Adding new modules</h4>
+          <p>Append an object to the <code>modules</code> array in <code>config.json</code>. The app will automatically include it in all calculations — no code changes required.</p>
+          <h4>Live updates</h4>
+          <p>Every input triggers an immediate recalculation. Switch to the Calculations or Summary ROI tabs to see results.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Modules -->
+    <div id="tab-modules" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Implementation Modules</span>
+        </div>
+        <div class="table-wrap">
+          <table id="modules-table">
+            <thead>
+              <tr>
+                <th rowspan="2">Active</th>
+                <th rowspan="2">ID</th>
+                <th rowspan="2">Module Name</th>
+                <th rowspan="2">Notes</th>
+                <th colspan="4" style="text-align:center; background:#1a3a5c;">Self Hours</th>
+                <th colspan="4" style="text-align:center; background:#163256;">Guided Hours</th>
+                <th rowspan="2">Guided Fee</th>
+              </tr>
+              <tr>
+                <th>Finance</th><th>Owner</th><th>Engineer</th><th>Sales</th>
+                <th style="background:#163256;">Finance</th>
+                <th style="background:#163256;">Owner</th>
+                <th style="background:#163256;">Engineer</th>
+                <th style="background:#163256;">Sales</th>
+              </tr>
+            </thead>
+            <tbody id="modules-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Calculations -->
+    <div id="tab-calcs" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Full Calculation Detail (All Modules × Personas)</span>
+          <button class="btn-primary btn-sm" id="btn-export">Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table id="calcs-table">
+            <thead>
+              <tr>
+                <th>Module</th>
+                <th>Persona</th>
+                <th>Self Hrs</th>
+                <th>Guided Hrs</th>
+                <th>Hourly Cost</th>
+                <th>Billing Rate</th>
+                <th>Direct Cost (Self)</th>
+                <th>Direct Cost (Guided)</th>
+                <th>Lost Opp (Self)</th>
+                <th>Lost Opp (Guided)</th>
+                <th>Total Cost (Self)</th>
+                <th>Total Cost (Guided)</th>
+                <th>Delta</th>
+              </tr>
+            </thead>
+            <tbody id="calcs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Summary ROI -->
+    <div id="tab-summary" class="tab-pane">
+      <div style="display:flex; justify-content:flex-end; margin-bottom:16px;">
+        <button class="btn-primary btn-sm" id="btn-print">🖨 Print Summary</button>
+      </div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-title">Total Cost Breakdown: Direct vs Opportunity Cost</div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart1"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Cost Savings by Module</div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart2"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Top 5 Modules by Savings</span>
+        </div>
+        <div class="table-wrap">
+          <table id="top5-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Module</th>
+                <th>Total Savings (Self − Guided)</th>
+              </tr>
+            </thead>
+            <tbody id="top5-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Process Notes -->
+    <div id="tab-process" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Implementation Process Notes</span>
+        </div>
+        <div class="table-wrap">
+          <table id="process-table">
+            <thead>
+              <tr>
+                <th>Module ID</th>
+                <th>Handover Steps</th>
+                <th>Owner</th>
+                <th>Documentation Needed</th>
+                <th>Risks</th>
+                <th>Mitigation</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="process-tbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:16px;">
+          <button class="btn-secondary btn-sm" id="btn-add-process">+ Add Row</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Assumptions -->
+    <div id="tab-assumptions" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Assumption Register</span>
+        </div>
+        <div class="table-wrap">
+          <table id="assumptions-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Assumption</th>
+                <th>Impact</th>
+                <th>Confidence</th>
+              </tr>
+            </thead>
+            <tbody id="assumptions-tbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:16px;">
+          <button class="btn-secondary btn-sm" id="btn-add-assumption">+ Add Row</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Formula Reference -->
+    <div id="tab-formulas" class="tab-pane">
+      <div id="formula-cards"></div>
+    </div>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
